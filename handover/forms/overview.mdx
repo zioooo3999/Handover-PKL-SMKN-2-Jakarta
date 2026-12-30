@@ -1,0 +1,44 @@
+---
+title: "Ringkasan Modul & Form"
+description: "Daftar 5 modul formulir baru yang dikembangkan pada proyek Leave Management beserta rute, endpoint API, dan arsitektur"
+---
+
+Selama periode pengembangan, ditambahkan **5 modul formulir fullstack** di luar fitur inti cuti, absensi, WFH, dan payroll. Semua endpoint backend menggunakan autentikasi **JWT Bearer Token** (`authMiddleware`) dan header `x-api-key`.
+
+## Arsitektur backend per modul
+
+Setiap modul di `leave-management-service/src/features/` mengikuti pemisahan layer yang seragam:
+
+- `*.routes.ts` — Definisi endpoint Express + `authMiddleware` (serta `multer` untuk upload Excel)
+- `*.controller.ts` — Parsing request/query, validasi dasar, status HTTP, dan header download file
+- `*.service.ts` — Logika bisnis, pemformatan respons, generate Excel/PDF, dan parsing import Excel
+- `*.repository.ts` — Query Prisma ORM dengan filter `deleted_at: null` (soft delete)
+- `*.interfaces.ts` — Tipe DTO TypeScript
+
+## Daftar modul
+
+| Modul | Halaman Frontend | Endpoint Backend | Ekspor / Impor | Status Integrasi API |
+| --- | --- | --- | --- | --- |
+| [Screening Tamu](/forms/screening-tamu) | `/screening-tamu` | `/screening-tamu` | Export Excel (`.xlsx`) | Terhubung API + fallback `localStorage` |
+| [Logbook Zona Merah](/forms/logbook-zona-merah) | `/logbook-zona-merah` | `/logbook-zona-merah` | Template, Import & Export Excel (`.xlsx`) | Terhubung API + fallback `localStorage` |
+| [Pengajuan Barang](/forms/pengajuan-barang) | `/pengajuan-barang` | `/pengajuan-barang` | Template, Import & Export Excel (`.xlsx`) | Terhubung API + fallback `localStorage` |
+| [Approval Barang](/forms/pengajuan-barang#halaman-persetujuan-approval-barang) | `/approval-pengajuan-barang` | *(belum ada)* | — | Masih `localStorage` & mock data |
+| [Form Manajemen Perubahan (RFC)](/forms/manajemen-perubahan) | `/manajemen-perubahan` | `/manajemen-perubahan` | Export PDF + Template & Import Excel | Terhubung API + fallback `localStorage` |
+| [Rekap RFC](/forms/rekap-rfc) | `/manajemen-perubahan/rekap` | `/rekap-rfc` | Template, Import & Export Excel | Terhubung API + fallback `localStorage` |
+
+## Matriks akses role (saat ini)
+
+Di frontend, menu dan path dikontrol di dua tempat: `src/navigation/vertical/index.ts` dan `src/layouts/UserLayout.tsx`.
+
+| Path | `hr` | `staff` | `admin` | `owner` |
+| --- | --- | --- | --- | --- |
+| `/screening-tamu` | Ya (`navigation`) | Ya | Tidak | Tidak |
+| `/logbook-zona-merah` | Ya | Ya | Ya | Tidak |
+| `/pengajuan-barang` | Ya | Ya | Ya | Tidak |
+| `/approval-pengajuan-barang` | Ya (`navigation`) | Ya (`navigation`) | Ya | Ya |
+| `/manajemen-perubahan` | Ya | Ya | Ya | Tidak |
+| `/manajemen-perubahan/rekap` | Ya | Ya | Ya | Tidak |
+
+<Warning>
+  Terdapat ketidaksinkronan kecil antara `src/navigation/vertical/index.ts` dan `src/layouts/UserLayout.tsx` (terutama untuk akses `/approval-pengajuan-barang` dan blok fallback saat menu API gagal). Lihat detail lengkapnya di [Status Branch & Tindak Lanjut](/notes/known-issues).
+</Warning>

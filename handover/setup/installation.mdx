@@ -1,0 +1,109 @@
+---
+title: "Instalasi & Menjalankan Proyek"
+description: "Panduan lengkap menjalankan backend dan frontend secara lokal maupun menggunakan Docker"
+---
+
+Pilih salah satu metode di bawah sesuai kebutuhan: **lokal (development)** atau **Docker (staging/production)**.
+
+## Opsi 1: Development lokal
+
+<Steps>
+  <Step title="Siapkan backend (leave-management-service)">
+    Pastikan file `.env` sudah diisi dan database MySQL sudah aktif.
+
+    ```bash
+    cd leave-management-service
+    npm install
+    npx prisma generate --schema=./db/prisma/schema.prisma
+    npx prisma db push --schema=./db/prisma/schema.prisma
+    npm run dev
+    ```
+
+    Script yang tersedia di `package.json`:
+    - `npm run dev` — Menjalankan server dengan `nodemon src/index.ts`
+    - `npm run build` — Compile TypeScript ke folder `dist/` (`tsc`)
+    - `npm run start` — Menjalankan hasil build (`node dist/src/index.js`)
+    - `npm run prod` — Menjalankan build dengan `NODE_ENV=production`
+  </Step>
+  <Step title="Verifikasi backend">
+    Buka `http://localhost:4001/health` atau jalankan `curl`:
+
+    ```bash
+    curl http://localhost:4001/health
+    ```
+
+    Respons normal:
+
+    ```json
+    {
+      "status": "ok",
+      "timestamp": "2026-12-23T04:00:00.000Z"
+    }
+    ```
+  </Step>
+  <Step title="Siapkan frontend (leave-management-app)">
+    Buka terminal baru, pastikan `.env` sudah mengarah ke URL backend (`http://localhost:4001`).
+
+    ```bash
+    cd leave-management-app
+    npm install --legacy-peer-deps
+    npm run dev
+    ```
+
+    Script yang tersedia di `package.json`:
+    - `npm run dev` — Menjalankan Next.js development server di port `3000`
+    - `npm run build` — Build aplikasi production
+    - `npm run start` — Menjalankan hasil build production
+    - `npm run lint` — Menjalankan ESLint dengan auto-fix
+    - `npm run format` — Format kode menggunakan Prettier
+  </Step>
+</Steps>
+
+## Opsi 2: Build & jalankan via Docker
+
+Kedua repositori sudah dilengkapi `Dockerfile` multi-stage.
+
+<Tabs>
+  <Tab title="Backend Docker">
+    ```bash
+    cd leave-management-service
+    docker build -t leave-management-service .
+    docker run -p 4001:4001 --env-file .env leave-management-service
+    ```
+
+    Healthcheck container otomatis memeriksa `http://localhost:4001/health`.
+  </Tab>
+  <Tab title="Frontend Docker">
+    Karena variabel `NEXT_PUBLIC_*` dibaca saat build, kirim sebagai `--build-arg`:
+
+    ```bash
+    cd leave-management-app
+    docker build \
+      --build-arg NEXT_PUBLIC_BASE_URL=http://localhost:4001 \
+      --build-arg NEXT_PUBLIC_BASE_URL_V2=http://localhost:4001 \
+      --build-arg NEXT_PUBLIC_API_KEY_V2=isi-dengan-api-key \
+      --build-arg NEXT_PUBLIC_APPLICATION_NAME="Leave Management" \
+      -t leave-management-app .
+    docker run -p 3000:3000 leave-management-app
+    ```
+
+    Healthcheck container otomatis memeriksa `http://localhost:3000`.
+  </Tab>
+</Tabs>
+
+## Troubleshooting umum
+
+<AccordionGroup>
+  <Accordion title="Error peer dependency saat npm install di frontend">
+    Jalankan ulang dengan `npm install --legacy-peer-deps`.
+  </Accordion>
+  <Accordion title="Backend gagal start: CRITICAL: Failed to start the server">
+    Periksa kembali koneksi MySQL (`DATABASE_URL`), pastikan layanan MySQL berjalan, dan pastikan `MASTER_KEY_B64` sudah terisi dengan format Base64 yang valid.
+  </Accordion>
+  <Accordion title="Frontend terkena error CORS saat memanggil API">
+    Pastikan frontend diakses lewat `localhost` atau subdomain `*.deptechdigital.com`. Jika memakai domain/IP lain, perbarui konfigurasi CORS di `leave-management-service/src/app.ts`.
+  </Accordion>
+  <Accordion title="Prisma Client tidak sinkron dengan model baru">
+    Jalankan `npx prisma generate --schema=./db/prisma/schema.prisma` setiap kali `schema.prisma` berubah atau setelah berpindah branch.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,53 @@
+---
+title: "Persyaratan Sistem & Tech Stack"
+description: "Kebutuhan perangkat lunak, versi runtime, dan dependency utama proyek Leave Management"
+---
+
+Sebelum melakukan setup proyek, pastikan mesin pengembangan atau server memenuhi spesifikasi berikut.
+
+## Kebutuhan runtime & layanan
+
+| Komponen | Frontend (`leave-management-app`) | Backend (`leave-management-service`) |
+| --- | --- | --- |
+| **Node.js** | `18.x` (sesuai `Dockerfile`: `node:18-alpine`) | `20.x` (sesuai `Dockerfile`: `node:20-alpine`) |
+| **Package manager** | `npm` (`--legacy-peer-deps`) atau `yarn` | `npm` |
+| **Database** | Tidak langsung (melalui API backend) | **MySQL** (via Prisma ORM & `mysql2`) |
+| **Build tool Docker** | Multi-stage Node 18 Alpine | Multi-stage Node 20 Alpine + `python3 make g++` |
+| **Port default** | `3000` | `4001` |
+
+<Warning>
+  Saat menginstall dependency frontend dengan `npm`, wajib gunakan flag `--legacy-peer-deps` karena proyek masih menggunakan **React 17** berdampingan dengan beberapa paket MUI/kalender versi baru (sesuai `Dockerfile`).
+</Warning>
+
+## Dependency utama
+
+<Tabs>
+  <Tab title="Frontend">
+    - **Framework**: `next` (`^12.0.4`), `react` (`^17.0.2`), `typescript` (`^4.5.2`)
+    - **UI**: `@mui/material` (`^5.4.3`), `@mui/icons-material` (`^5.15.20`), `@mui/x-date-pickers` (`^7.12.1`), `mdi-material-ui`, `tailwindcss` (`^3.4.3`)
+    - **HTTP & Auth**: `axios`, `jsonwebtoken`, `next-i18next`, `i18next`
+    - **Notifikasi & Kalender**: `sweetalert2`, `@fullcalendar/*`, `react-datepicker`, `date-fns`, `moment`
+    - **Media & Utility**: `react-dropzone`, `cropperjs`, `react-apexcharts`
+  </Tab>
+  <Tab title="Backend">
+    - **Framework**: `express` (`^4.21.2`), `typescript` (`^5.9.2`), `ts-node`, `nodemon`
+    - **ORM & DB**: `prisma` (`^6.12.0`), `@prisma/client` (`^6.16.3`), `mysql2` (`^3.14.3`), `sequelize` (legacy)
+    - **Auth & Keamanan**: `jsonwebtoken`, `bcrypt`, `cors`, KeyService (KEK/DEK enkripsi data sensitif)
+    - **File, Excel & PDF**: `exceljs` (`^4.4.0`), `xlsx` (`^0.18.5`), `multer` (`^1.4.5-lts.1`), `puppeteer` (`^24.25.0`)
+    - **Lainnya**: `nodemailer`, `cron`, `express-validator`, `dotenv`
+  </Tab>
+</Tabs>
+
+## Kebutuhan khusus Puppeteer & upload
+
+- Modul **Form Manajemen Perubahan (RFC)** dan **Payroll PDF** menggunakan **Puppeteer** untuk merender HTML menjadi file PDF. Pastikan environment server memiliki resource memori cukup untuk Chromium headless.
+- Modul **Rekap RFC** dan **Manajemen Perubahan** menggunakan `multer` untuk menerima upload file Excel (`.xlsx` / `.xls`). Pada Rekap RFC, batas ukuran file dikonfigurasi maksimal **10 MB** di `memoryStorage`.
+
+## Persyaratan CORS
+
+Pada `leave-management-service/src/app.ts`, origin yang diizinkan secara default adalah:
+
+- Domain `*.deptechdigital.com` (HTTP/HTTPS)
+- Origin yang mengandung `localhost` (untuk pengembangan lokal)
+
+Header yang diizinkan meliputi `Content-Type`, `Authorization`, dan `x-api-key`.

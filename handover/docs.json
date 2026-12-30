@@ -1,0 +1,79 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "linden",
+  "version": 2,
+  "name": "SMKN_2_Jakarta_PKL_Handover",
+  "colors": {
+    "primary": "#0D9373",
+    "light": "#07C983",
+    "dark": "#0D9373"
+  },
+  "favicon": "/favicon.svg",
+  "navbar": {
+    "links": [
+      {
+        "label": "Dokumentasi Form",
+        "href": "/forms/overview"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Mulai di Sini",
+      "href": "/quickstart"
+    }
+  },
+  "navigation": {
+    "pages": [
+      {
+        "group": "Mulai di Sini",
+        "pages": [
+          "index",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Setup & Konfigurasi",
+        "pages": [
+          "setup/requirements",
+          "setup/environment",
+          "setup/installation",
+          "setup/database"
+        ]
+      },
+      {
+        "group": "Dokumentasi Form & Modul",
+        "pages": [
+          "forms/overview",
+          "forms/screening-tamu",
+          "forms/logbook-zona-merah",
+          "forms/pengajuan-barang",
+          "forms/manajemen-perubahan",
+          "forms/rekap-rfc"
+        ]
+      },
+      {
+        "group": "Riwayat & Catatan Handover",
+        "pages": [
+          "notes/contributions",
+          "notes/known-issues"
+        ]
+      }
+    ]
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
+  }
+}

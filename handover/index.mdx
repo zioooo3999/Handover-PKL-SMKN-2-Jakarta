@@ -1,0 +1,52 @@
+---
+title: "Pengantar Handover"
+description: "Dokumentasi serah terima proyek Leave Management (Frontend & Backend) serta 5 modul formulir tambahan"
+---
+
+Selamat datang di dokumentasi handover proyek **Leave Management** (PT Deptech Digital Indonesia — PKL SMKN 2 Jakarta). Dokumentasi ini disusun untuk membantu developer penerus memahami kebutuhan sistem, menjalankan proyek secara lokal maupun via Docker, serta mengelola seluruh modul formulir yang telah dikembangkan.
+
+## Ruang lingkup proyek
+
+Proyek ini terdiri dari dua repositori utama yang saling terhubung melalui REST API:
+
+<CardGroup cols={2}>
+  <Card title="Frontend (leave-management-app)" icon="browser">
+    Aplikasi web berbasis **Next.js 12**, **React 17**, **TypeScript**, dan **Material-UI v5** (template Materio). Berjalan di port `3000`.
+  </Card>
+  <Card title="Backend (leave-management-service)" icon="server">
+    REST API berbasis **Express 4**, **TypeScript**, **Prisma ORM 6**, dan **MySQL**. Berjalan di port `4001`.
+  </Card>
+</CardGroup>
+
+## Arsitektur singkat
+
+```mermaid
+flowchart LR
+  User["Pengguna (HR / Staff / Admin / Owner)"] --> FE["leave-management-app (Next.js :3000)"]
+  FE -->|"Bearer JWT + x-api-key"| BE["leave-management-service (Express :4001)"]
+  BE --> Prisma["Prisma ORM"]
+  Prisma --> DB[("MySQL Database")]
+  BE --> Excel["ExcelJS / XLSX (Import & Export)"]
+  BE --> PDF["Puppeteer (Export PDF RFC & Slip)"]
+```
+
+## Modul yang didokumentasikan
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Langkah tercepat untuk menyalakan backend dan frontend dari nol.
+  </Card>
+  <Card title="Persyaratan & Setup" icon="wrench" href="/setup/requirements">
+    Versi Node.js, database, library utama, dan konfigurasi environment.
+  </Card>
+  <Card title="5 Modul Form Baru" icon="clipboard-list" href="/forms/overview">
+    Penjelasan lengkap Screening Tamu, Logbook Zona Merah, Pengajuan Barang, Manajemen Perubahan (RFC), dan Rekap RFC.
+  </Card>
+  <Card title="Status & Tindak Lanjut" icon="triangle-exclamation" href="/notes/known-issues">
+    Daftar hal yang belum selesai, status branch Git, dan rekomendasi perbaikan prioritas.
+  </Card>
+</CardGroup>
+
+<Note>
+  Dokumentasi ini mencerminkan kondisi repositori per **Desember 2026**, termasuk perubahan pada *working tree* yang belum di-commit. Pastikan Anda membaca halaman [Status Branch & Tindak Lanjut](/notes/known-issues) sebelum melakukan deployment atau merge.
+</Note>

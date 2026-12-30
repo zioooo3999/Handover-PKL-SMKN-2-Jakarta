@@ -1,0 +1,61 @@
+---
+title: "Rekap RFC"
+description: "Dokumentasi modul rekapitulasi Request for Change (RFC) dengan fitur download template, import Excel, dan export Excel"
+---
+
+Modul **Rekap RFC** menyediakan tabel rekapitulasi seluruh permintaan perubahan (RFC) untuk kebutuhan monitoring status persetujuan, layanan terdampak, tindak lanjut, jadwal pelaksanaan, dan PIC.
+
+## Lokasi file
+
+- **Halaman frontend**: `leave-management-app/src/pages/manajemen-perubahan/rekap.tsx`
+- **Komponen utama**: `leave-management-app/src/views/manajemen-perubahan/RekapRfcTable.tsx`
+- **Backend**: `leave-management-service/src/features/rekapRfc/`
+- **Model Prisma**: `rekap_rfc`
+
+## Fitur utama
+
+- **CRUD lengkap** untuk entri rekap RFC (tambah, lihat, edit, soft delete).
+- **Download Template Excel** (`Template_Rekap_RFC.xlsx`) lengkap dengan styling header dan baris contoh.
+- **Import Excel** massal ke database menggunakan `multer.memoryStorage()` (batas maksimal **10 MB**), mengembalikan ringkasan `insertedCount`, `failedCount`, dan daftar `errors` jika ada baris gagal.
+- **Export Excel** (`Rekap_RFC_YYYY-MM-DD.xlsx`) dengan dukungan filter pencarian `search`.
+
+## Endpoint API (`/rekap-rfc`)
+
+| Method | Path | Deskripsi | Query / Body utama |
+| --- | --- | --- | --- |
+| `GET` | `/rekap-rfc` | Ambil semua data rekap RFC | Query opsional: `search` |
+| `GET` | `/rekap-rfc/template-excel` | Unduh `Template_Rekap_RFC.xlsx` | — |
+| `GET` | `/rekap-rfc/export-excel` | Unduh rekap ke file Excel | Query opsional: `search` |
+| `POST` | `/rekap-rfc/import-excel` | Import banyak data dari Excel | `multipart/form-data`, field: `file` (maks. 10 MB) |
+| `GET` | `/rekap-rfc/:id` | Ambil detail satu baris rekap | Param: `id` |
+| `POST` | `/rekap-rfc` | Tambah baris rekap baru | Body: `CreateRekapRfcDto` |
+| `PUT` | `/rekap-rfc/:id` | Perbarui baris rekap | Body: `UpdateRekapRfcDto` |
+| `DELETE` | `/rekap-rfc/:id` | Soft delete baris rekap | Param: `id` |
+
+## Format kolom Template Excel
+
+Saat mengimpor data ke `/rekap-rfc/import-excel`, gunakan urutan dan nama header yang dihasilkan oleh `GET /rekap-rfc/template-excel`:
+
+| Kolom | Key DTO | Wajib |
+| --- | --- | --- |
+| No Perubahan | `noPerubahan` | Ya |
+| Tanggal Permintaan | `tanggalPermintaan` | Tidak |
+| Diminta Oleh | `dimintaOleh` | Ya |
+| Divisi | `divisi` | Ya |
+| Detail Perubahan | `detailPerubahan` | Ya |
+| Status Persetujuan | `statusPersetujuan` | Tidak (default: `Disetujui`) |
+| Yang Menyetujui | `yangMenyetujui` | Tidak |
+| Tanggal Persetujuan | `tanggalPersetujuan` | Tidak |
+| Tindak Lanjut | `tindakLanjut` | Tidak |
+| Tanggal Mulai | `tanggalMulai` | Tidak |
+| Tanggal Selesai | `tanggalSelesai` | Tidak |
+| Layanan Terdampak | `layananTerdampak` | Tidak |
+| PIC | `pic` | Ya |
+| Keterangan | `keterangan` | Tidak |
+
+## Konstanta URL frontend (`AppURL.tsx`)
+
+- `AppURL.RekapRfc` → `${NEXT_PUBLIC_BASE_URL_V2}/rekap-rfc`
+- `AppURL.RekapRfcImport` → `${NEXT_PUBLIC_BASE_URL_V2}/rekap-rfc/import-excel`
+- `AppURL.RekapRfcTemplate` → `${NEXT_PUBLIC_BASE_URL_V2}/rekap-rfc/template-excel`
+- `AppURL.RekapRfcExport` → `${NEXT_PUBLIC_BASE_URL_V2}/rekap-rfc/export-excel`

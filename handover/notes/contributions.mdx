@@ -1,0 +1,32 @@
+---
+title: "Kontribusi Lain & Riwayat Git"
+description: "Ringkasan commit yang telah masuk oleh zioooo3999 di luar 5 modul formulir baru"
+---
+
+Selain 5 modul formulir yang berada di *working tree*, berikut riwayat kontribusi sebelumnya oleh **Muhammad Farel Asadiqi Wijaya (`zioooo3999`)** yang sudah di-commit pada Git.
+
+## Frontend (`leave-management-app`)
+
+| Tanggal | Commit | Branch | Ringkasan |
+| --- | --- | --- | --- |
+| 17 Sep 2026 | `7077395` | `origin/refactor` | Perbaikan error runtime `handleFileInputChange` undefined pada upload Excel data karyawan (`src/views/form/data-karyawan/add-from-excel.tsx`). |
+| 11 Okt 2026 | `1741bd4` | `farrel/task` | Penambahan field alasan (`reason`) pada form tambah & edit Catatan Harian (`useDailyReportEdit.tsx`, `FormTambahCatatanHarian.tsx`, `FormEditCatatanHarian.tsx`). |
+| 22 Okt 2026 | `4cbba6e` | `farrel/task` | Standardisasi import `useRouter` pada `useMenuCreate.tsx`, `useMenuUpdate.tsx`, `slip-gaji/upload.tsx`, dan `catatan-harian-detail.tsx`. |
+| 03 Nov 2026 | `009ff93` | `farrel/task` | Implementasi awal UI **Screening Tamu** & **Logbook Zona Merah**, terjemahan `public/locales/{id,en}/menu.json`, `AppURL.tsx`, `UserLayout.tsx`, dan `navigation/vertical/index.ts`. |
+
+## Backend (`leave-management-service`)
+
+| Tanggal | Commit | Branch | Ringkasan |
+| --- | --- | --- | --- |
+| 11 Okt 2026 | `adb2de6` | `farrel/taskBE` | Penambahan interface dan implementasi service modul Izin Sakit (`src/features/sick/sick.interfaces.ts` dan `sick.service.ts`). |
+| 22 Okt 2026 | `b30ef99` | `farrel/taskBE` | Refactor arsitektur Leave Submission: pemisahan `leaveSubmission.repository.ts` (352 baris) dan `leaveSubmission.service.ts` (837 baris). |
+
+## Pembaruan lanjutan Desember 2026 (working tree)
+
+Setelah laporan aktivitas `.docx` per 27 November 2026, terdapat beberapa pembaruan lanjutan di lokal:
+
+- **Logbook Zona Merah** (`LogbookZonaMerahTable.tsx`, 15 Des 2026) — Penambahan *summary counter* dan *quick filter chip* (`Sedang Di Ruangan`, `Selesai Hari Ini`, `Total Data`).
+- **Pengajuan Barang** (`PengajuanBarangTable.tsx`, 15 Des 2026) — Penyesuaian tabel dan persiapan field `estimasiHarga`.
+- **Manajemen Perubahan & Rekap RFC** (`ManajemenPerubahanTable.tsx` & `RekapRfcTable.tsx`, 15 Des 2026) — Penyempurnaan tampilan dan interaksi tabel.
+- **Screening Tamu Backend** (`screening.interfaces.ts` 8 Des 2026 & `screening.repository.ts` 15 Des 2026) — Penyesuaian interface DTO dan filter query repository.
+- **Template & Import Excel Modul Form** (29 Des 2026) — Penambahan endpoint `GET /template-excel` dan `POST /import-excel` (serta integrasi UI) pada modul **Logbook Zona Merah**, **Pengajuan Barang**, dan **Manajemen Perubahan (RFC)**.

@@ -1,0 +1,60 @@
+---
+title: "Form Screening Tamu"
+description: "Dokumentasi modul pencatatan kunjungan tamu, tanda tangan digital, checkout jam keluar, dan export Excel"
+---
+
+Modul **Screening Tamu** digunakan untuk mencatat kedatangan tamu perusahaan, tujuan kunjungan, pernyataan kepatuhan, tanda tangan digital, serta jam keluar (*checkout*).
+
+## Lokasi file
+
+- **Halaman frontend**: `leave-management-app/src/pages/screening-tamu/index.tsx`
+- **Komponen utama**: `leave-management-app/src/views/screening-tamu/ScreeningTamuTable.tsx`
+- **Backend**: `leave-management-service/src/features/screeningTamu/` (`routes`, `controller`, `service`, `repository`, `interfaces`)
+- **Model Prisma**: `screening_tamu`
+
+## Fitur utama
+
+- Pencatatan tamu baru dengan input tanggal, nama tamu, tujuan kunjungan (termasuk opsi `tujuan_lainnya`), jam masuk, dan persetujuan pernyataan.
+- **Canvas tanda tangan digital** interaktif yang disimpan sebagai string Base64 di kolom `tanda_tangan` (`MediumText`).
+- Proses **checkout** untuk mencatat `jam_keluar` dan mengubah status dari `Sedang Berkunjung` menjadi `Selesai`.
+- Pencarian teks (`nama_tamu`, `tujuan_kunjungan`, `tujuan_lainnya`) dan filter rentang tanggal (`startDate`, `endDate`) di repository backend.
+- **Export Excel** dengan nama file `Form_Screening_Tamu_YYYY-MM-DD.xlsx`.
+- Soft delete data kunjungan (`deleted_at` & `deleted_by`).
+
+## Endpoint API (`/screening-tamu`)
+
+Semua endpoint membutuhkan header `Authorization: Bearer <token>`.
+
+| Method | Path | Deskripsi | Query / Body utama |
+| --- | --- | --- | --- |
+| `GET` | `/screening-tamu` | Ambil daftar kunjungan tamu | Query opsional: `search`, `startDate`, `endDate` |
+| `GET` | `/screening-tamu/export` | Unduh laporan Excel (`.xlsx`) | Query opsional: `search`, `startDate`, `endDate` |
+| `GET` | `/screening-tamu/:id` | Ambil detail satu data kunjungan | Param: `id` |
+| `POST` | `/screening-tamu` | Tambah kunjungan baru | Body: `CreateScreeningDTO` |
+| `PUT` | `/screening-tamu/:id/checkout` | Catat jam keluar & ubah status ke `Selesai` | Body: `{ "jam_keluar": "15:30" }` |
+| `DELETE` | `/screening-tamu/:id` | Soft delete data kunjungan | Param: `id` |
+
+## Struktur payload (`CreateScreeningDTO`)
+
+```json
+{
+  "tanggal": "2026-12-23",
+  "nama_tamu": "Budi Santoso",
+  "tujuan_kunjungan": "Interview",
+  "tujuan_lainnya": "",
+  "jam_masuk": "09:15",
+  "jam_keluar": null,
+  "status": "Sedang Berkunjung",
+  "tanda_tangan": "data:image/png;base64,...",
+  "setuju_pernyataan": true
+}
+```
+
+## Konstanta URL frontend (`AppURL.tsx`)
+
+- `AppURL.ScreeningTamu` → `${NEXT_PUBLIC_BASE_URL_V2}/screening-tamu`
+- `AppURL.ScreeningTamuExport` → `${NEXT_PUBLIC_BASE_URL_V2}/screening-tamu/export`
+
+<Note>
+  File `src/features/screeningTamu/screening.interfaces.ts` dan `screening.repository.ts` mendapat pembaruan terakhir pada **8 & 15 Desember 2026** untuk memastikan tipe data serta filter `search`, `startDate`, dan `endDate` pada query Prisma.
+</Note>

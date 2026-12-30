@@ -1,0 +1,63 @@
+---
+title: "Logbook Zona Merah"
+description: "Dokumentasi modul logbook akses ruangan terbatas (zona merah) dengan dua tanda tangan digital, summary counter, dan export Excel"
+---
+
+Modul **Logbook Zona Merah** mencatat setiap aktivitas masuk dan keluar ruangan berkeamanan tinggi (misalnya ruang server/zona merah), dilengkapi persetujuan prosedur serta dua tanda tangan digital (pengunjung dan pemberi akses).
+
+## Lokasi file
+
+- **Halaman frontend**: `leave-management-app/src/pages/logbook-zona-merah/index.tsx`
+- **Komponen utama**: `leave-management-app/src/views/logbook-zona-merah/LogbookZonaMerahTable.tsx`
+- **Backend**: `leave-management-service/src/features/logbookZonaMerah/` (`routes`, `controller`, `service`, `repository`, `interfaces`)
+- **Model Prisma**: `logbook_zona_merah`
+
+## Fitur utama
+
+- Input akses ruangan: tanggal, nama pengunjung, instansi/divisi, keperluan, waktu masuk, nama pemberi akses, dan centang persetujuan prosedur.
+- **Dua canvas tanda tangan digital**: `ttd_pengunjung` dan `ttd_pemberi_akses` (Base64 `MediumText`).
+- Proses **checkout** untuk mencatat `waktu_keluar` dan mengubah status dari `Sedang Di Ruangan` menjadi `Selesai`.
+- **Summary counter & quick filter chip** (pembaruan Desember 2026):
+  - **Sedang Di Ruangan** — klik untuk memfilter pengunjung yang masih di dalam ruangan.
+  - **Selesai Hari Ini** — jumlah akses yang selesai pada tanggal hari ini.
+  - **Total Data** — reset filter ke semua data.
+- **Template & Import Excel**: mendukung unduh template Excel (`/template-excel`) dan import data massal dari file Excel (`/import-excel`).
+- **Export Excel** menggunakan `ExcelJS` dengan orientasi *landscape* kertas A4, menyertakan kolom gambar TTD pengunjung dan TTD pemberi akses (`Logbook_Zona_Merah_YYYY-MM-DD.xlsx`).
+
+## Endpoint API (`/logbook-zona-merah`)
+
+Semua endpoint membutuhkan header `Authorization: Bearer <token>`.
+
+| Method | Path | Deskripsi | Query / Body utama |
+| --- | --- | --- | --- |
+| `GET` | `/logbook-zona-merah` | Ambil seluruh data logbook | Query opsional: `search`, `startDate`, `endDate` |
+| `GET` | `/logbook-zona-merah/template-excel` | Unduh template Excel untuk import | — |
+| `POST` | `/logbook-zona-merah/import-excel` | Import data logbook dari file Excel | `multipart/form-data`, field: `file` |
+| `GET` | `/logbook-zona-merah/export` | Unduh Excel dengan TTD | Query opsional: `search`, `startDate`, `endDate` |
+| `GET` | `/logbook-zona-merah/:id` | Ambil detail satu catatan logbook | Param: `id` |
+| `POST` | `/logbook-zona-merah` | Catat pengunjung masuk zona merah | Body: `CreateLogbookDTO` |
+| `PUT` | `/logbook-zona-merah/:id/checkout` | Catat waktu keluar & ubah status ke `Selesai` | Body: `{ "waktu_keluar": "11:45" }` |
+| `DELETE` | `/logbook-zona-merah/:id` | Soft delete catatan logbook | Param: `id` |
+
+## Struktur payload (`CreateLogbookDTO`)
+
+```json
+{
+  "tanggal": "2026-12-23",
+  "nama_pengunjung": "Bambang Supriyanto",
+  "instansi_divisi": "PT Cyber Solusindo (Vendor Network)",
+  "keperluan": "Maintenance router core rack A",
+  "waktu_masuk": "09:30",
+  "waktu_keluar": null,
+  "nama_pemberi_akses": "Admin IT",
+  "status": "Sedang Di Ruangan",
+  "ttd_pengunjung": "data:image/png;base64,...",
+  "ttd_pemberi_akses": "data:image/png;base64,...",
+  "setuju_prosedur": true
+}
+```
+
+## Konstanta URL frontend (`AppURL.tsx`)
+
+- `AppURL.LogbookZonaMerah` → `${NEXT_PUBLIC_BASE_URL_V2}/logbook-zona-merah`
+- `AppURL.LogbookZonaMerahExport` → `${NEXT_PUBLIC_BASE_URL_V2}/logbook-zona-merah/export`

@@ -1,0 +1,73 @@
+---
+title: "Pengajuan & Approval Barang"
+description: "Dokumentasi formulir pengajuan pengadaan barang multi-item, export Excel, dan halaman persetujuan (approval)"
+---
+
+Modul ini terdiri dari dua halaman frontend: **Form Pengajuan Barang** (sudah terhubung ke backend) dan **Persetujuan / Approval Barang** (masih menggunakan `localStorage` & mock data).
+
+## Lokasi file
+
+- **Halaman pengajuan**: `leave-management-app/src/pages/pengajuan-barang/index.tsx`
+- **Komponen pengajuan**: `leave-management-app/src/views/pengajuan-barang/PengajuanBarangTable.tsx`
+- **Halaman approval**: `leave-management-app/src/pages/approval-pengajuan-barang/index.tsx`
+- **Komponen approval**: `leave-management-app/src/views/approval-pengajuan-barang/ApprovalPengajuanBarangTable.tsx`
+- **Backend**: `leave-management-service/src/features/pengajuanBarang/`
+- **Model Prisma**: `pengajuan_barang` dan `pengajuan_barang_items` (relasi 1-to-many dengan `onDelete: Cascade`)
+
+## Halaman Pengajuan Barang
+
+### Fitur utama
+- Form input data pemohon: nama pemohon, NIP, jabatan, tanggal pengajuan, dan keperluan pengajuan.
+- **Input multi-item dinamis**: pengguna bisa menambah atau menghapus baris barang (`namaBarang`, `spesifikasi`, `jumlah`, `keterangan`).
+- Data penanggung jawab beserta **tanda tangan digital** pemohon dan penanggung jawab.
+- **Template & Import Excel**: mendukung unduh template Excel (`/template-excel`) dan import data pengajuan massal dari file Excel (`/import-excel`).
+- **Export Excel**: mendukung export satu formulir spesifik (`?id=<id>`) atau seluruh daftar pengajuan (`Daftar_Pengajuan_Barang_YYYY-MM-DD.xlsx`).
+- Fallback otomatis ke `localStorage` (`deptech_pengajuan_barang_data`) jika API tidak dapat dihubungi.
+
+### Endpoint API (`/pengajuan-barang`)
+
+| Method | Path | Deskripsi | Query / Body utama |
+| --- | --- | --- | --- |
+| `GET` | `/pengajuan-barang` | Ambil daftar pengajuan beserta item | Query opsional: `search` |
+| `GET` | `/pengajuan-barang/template-excel` | Unduh template Excel untuk import | — |
+| `POST` | `/pengajuan-barang/import-excel` | Import data pengajuan dari file Excel | `multipart/form-data`, field: `file` |
+| `GET` | `/pengajuan-barang/export` | Unduh Excel satu form atau semua daftar | Query opsional: `id` |
+| `GET` | `/pengajuan-barang/:id` | Ambil detail satu pengajuan | Param: `id` |
+| `POST` | `/pengajuan-barang` | Simpan pengajuan baru beserta daftar `items` | Body: `CreatePengajuanBarangDto` |
+| `DELETE` | `/pengajuan-barang/:id` | Soft delete pengajuan | Param: `id` |
+
+### Struktur payload (`CreatePengajuanBarangDto`)
+
+```json
+{
+  "namaPemohon": "Tri Agung Pamungkas Wiyatno",
+  "nipPemohon": "1805059",
+  "jabatan": "QC",
+  "tanggalPengajuan": "2026-09-29",
+  "keperluanPengajuan": "Penerapan ISO",
+  "namaPenanggungJawab": "Budi Santoso",
+  "nipPenanggungJawab": "1802011",
+  "ttdPemohon": "data:image/png;base64,...",
+  "ttdPenanggungJawab": "data:image/png;base64,...",
+  "items": [
+    {
+      "namaBarang": "CCTV",
+      "spesifikasi": "BARDI Smart Outdoor Static IP",
+      "jumlah": 2,
+      "keterangan": "Area luar gedung"
+    }
+  ]
+}
+```
+
+## Halaman Persetujuan (Approval Barang)
+
+Halaman `/approval-pengajuan-barang` menyediakan antarmuka untuk meninjau daftar pengajuan barang dengan filter status (`Pending`, `Disetujui`, `Ditolak`), ringkasan jumlah, dan dialog aksi setuju/tolak beserta catatan owner.
+
+<Warning>
+  **Belum terintegrasi backend.** Saat ini `ApprovalPengajuanBarangTable.tsx` masih membaca dan menulis data langsung ke `localStorage` (`deptech_pengajuan_barang_data`) dengan `initialMockData`. Di backend `pengajuan_barang` juga belum tersedia kolom status approval (`status`, `disetujui_oleh`, `tanggal_persetujuan`, `catatan_owner`) maupun endpoint `PUT /:id/approve` / `reject`.
+</Warning>
+
+<Note>
+  Pada tipe frontend `ItemBarang` di `PengajuanBarangTable.tsx` terdapat field opsional `estimasiHarga?: number` (ditambahkan saat pembaruan tampilan Desember 2026) yang belum memiliki kolom padanan pada model Prisma `pengajuan_barang_items`. Tambahkan kolom tersebut ke `schema.prisma` jika nilai estimasi biaya perlu disimpan di database.
+</Note>

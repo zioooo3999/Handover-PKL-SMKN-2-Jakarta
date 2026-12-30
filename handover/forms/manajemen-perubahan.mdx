@@ -1,0 +1,53 @@
+---
+title: "Form Manajemen Perubahan (RFC)"
+description: "Dokumentasi formulir Request for Change (RFC) standar ISO/SMKI lengkap dengan export PDF via Puppeteer dan import Excel"
+---
+
+Modul **Form Manajemen Perubahan (RFC)** digunakan untuk mendokumentasikan permintaan perubahan sistem atau operasional sesuai standar audit ISO/SMKI, mulai dari pengajuan, evaluasi dampak, kebutuhan sumber daya, hingga hasil pengujian dan implementasi.
+
+## Lokasi file
+
+- **Halaman frontend**: `leave-management-app/src/pages/manajemen-perubahan/index.tsx`
+- **Komponen utama**: `leave-management-app/src/views/manajemen-perubahan/ManajemenPerubahanTable.tsx`
+- **Backend**: `leave-management-service/src/features/manajemenPerubahan/`
+- **Helper PDF**: `leave-management-service/src/features/manajemenPerubahan/perubahanPdf.helper.ts`
+- **Model Prisma**: `manajemen_perubahan`
+
+## Bagian formulir
+
+1. **Identitas perubahan**: `noPerubahan`, `tanggalPengajuan`, `namaRequestor`, `divisi`, `deskripsiPerubahan`, `tanggalDibutuhkan`, `alasanPerubahan`.
+2. **Evaluasi & dampak**: `areaPerubahan` (array string yang disimpan sebagai `Json`), `areaLainnya`, `prioritasPerubahan` (`Normal` / `Urgent`), `dampakPerubahan`, `dampakPotensial`, `dampakProduksi`.
+3. **Sumber daya & persetujuan evaluasi**: `personel`, `hardwareSoftware`, `biaya`, `sumberDayaLainnya`, `persetujuanEvaluasi` (`Disetujui` / `Tidak Disetujui` / `Ditunda`).
+4. **Pengujian & implementasi**: `tanggalPengujian`, `deskripsiPengujian`, `statusTinjauan`, `hasilImplementasi`, `persetujuanImplementasi`, `tanggalPersetujuan`, `namaPelaksana`, `tanggalPerilisan`.
+
+## Fitur utama
+
+- **CRUD lengkap** (tambah, lihat detail, edit, dan soft delete).
+- **Export PDF** per dokumen RFC menggunakan **Puppeteer** (`perubahanPdf.helper.ts`), merender template HTML formal ke file PDF dengan badge prioritas dan daftar area terdampak.
+- **Template & Import Excel** massal menggunakan middleware `multer` (`upload.single("file")`) dan library `xlsx`.
+- Highlight warna pada baris dengan prioritas `Urgent` dan fallback otomatis ke `localStorage` jika offline.
+
+## Endpoint API (`/manajemen-perubahan`)
+
+| Method | Path | Deskripsi | Query / Body utama |
+| --- | --- | --- | --- |
+| `GET` | `/manajemen-perubahan` | Ambil daftar formulir perubahan | Query opsional: `search` |
+| `GET` | `/manajemen-perubahan/template-excel` | Unduh template Excel untuk import | — |
+| `GET` | `/manajemen-perubahan/export-pdf/:id` | Unduh dokumen RFC dalam format PDF | Param: `id` |
+| `POST` | `/manajemen-perubahan/import-excel` | Import data perubahan dari file Excel | `multipart/form-data`, field: `file` |
+| `GET` | `/manajemen-perubahan/:id` | Ambil detail satu dokumen perubahan | Param: `id` |
+| `POST` | `/manajemen-perubahan` | Buat dokumen RFC baru | Body: `CreatePerubahanDto` |
+| `PUT` | `/manajemen-perubahan/:id` | Perbarui dokumen RFC | Body: `UpdatePerubahanDto` |
+| `DELETE` | `/manajemen-perubahan/:id` | Soft delete dokumen RFC | Param: `id` |
+
+## Validasi & perilaku khusus
+
+- Field wajib saat `create`: `noPerubahan`, `namaRequestor`, dan `deskripsiPerubahan`.
+- Field `areaPerubahan` disimpan sebagai tipe `Json` di MySQL dan dikembalikan sebagai array string (`string[]`).
+- Instance browser Puppeteer pada `perubahanPdf.helper.ts` di-*reuse* (`browserInstance`) dan direset otomatis pada event `disconnected` untuk mengurangi overhead launch Chromium.
+
+## Konstanta URL frontend (`AppURL.tsx`)
+
+- `AppURL.ManajemenPerubahan` → `${NEXT_PUBLIC_BASE_URL_V2}/manajemen-perubahan`
+- `AppURL.ManajemenPerubahanExportPdf` → `${NEXT_PUBLIC_BASE_URL_V2}/manajemen-perubahan/export-pdf`
+- `AppURL.ManajemenPerubahanImportExcel` → `${NEXT_PUBLIC_BASE_URL_V2}/manajemen-perubahan/import-excel`

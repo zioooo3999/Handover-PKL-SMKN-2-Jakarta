@@ -1,0 +1,28 @@
+---
+title: "Validasi Data Alamat CMS"
+description: "Bagian 3: Validasi dan perbaikan data alamat klien (Part Shop, Bengkel, dan Outlet) pada CMS"
+icon: "map-pin"
+---
+
+## Ringkasan & Tujuan
+
+Memvalidasi daftar alamat dari klien yang tersimpan di dalam CMS dan memperbaikinya berdasarkan data aktual, agar informasi lokasi yang ditampilkan di website maupun sistem akurat.
+
+## Cakupan & Alat Pendukung
+
+- **Data alamat yang divalidasi**: Part Shop, Bengkel, dan Outlet — sekitar **1.800 entri lokasi**.
+- **Metode/alat bantu**: Pengecekan silang dengan data aktual (menggunakan tools/skrip validasi seperti *Location Data Validator CLI* dengan Python/Geoapify API dan perhitungan jarak Haversine, atau pengecekan manual — sesuaikan dengan yang digunakan).
+
+## Referensi & Akses yang Diserahkan
+
+| Item | Tautan / Keterangan |
+| :--- | :--- |
+| Daftar Alamat Mentah dari Klien (Excel/CSV) | File |
+| Hasil Data Alamat Tervalidasi (Final) | File |
+| Skrip / Repository Validator (jika digunakan) | File |
+| Akses CMS (Strapi / Admin Panel) | URL CMS & metode handover akses |
+
+## Pola Kerja & Hal yang Perlu Dilanjutkan Penerima
+
+- Setiap alamat yang tidak sesuai dicocokkan ulang dengan data aktual dan diperbarui langsung di CMS atau file impor massal.
+- Apabila terdapat penambahan lokasi baru dari klien di kemudian hari, lakukan validasi ulang sebelum dipublikasikan ke website produksi.

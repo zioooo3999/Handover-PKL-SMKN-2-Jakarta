@@ -1,0 +1,54 @@
+---
+title: "Database & Skema Prisma"
+description: "Konfigurasi MySQL, migrasi Prisma, dan 6 model tabel baru untuk modul formulir"
+---
+
+Backend menggunakan **MySQL** dengan **Prisma ORM** sebagai akses data utama. Lokasi skema telah dikonfigurasi di `leave-management-service/package.json` (`"prisma": { "schema": "db/prisma/schema.prisma" }`).
+
+## Perintah Prisma yang sering digunakan
+
+Jalankan perintah berikut dari folder `leave-management-service/`:
+
+```bash
+# Generate ulang Prisma Client setelah perubahan schema
+npx prisma generate --schema=./db/prisma/schema.prisma
+
+# Sinkronisasi schema ke database development (tanpa membuat file migrasi)
+npx prisma db push --schema=./db/prisma/schema.prisma
+
+# Membuat dan menerapkan migrasi (direkomendasikan sebelum rilis production)
+npx prisma migrate dev --name nama_migrasi --schema=./db/prisma/schema.prisma
+
+# Membuka antarmuka visual database
+npx prisma studio --schema=./db/prisma/schema.prisma
+```
+
+<Note>
+  Untuk data awal (*master data*), repositori menyediakan file `db/prisma/seed-master-data.ts` yang dapat dijalankan menggunakan `ts-node` jika menyiapkan database kosong dari nol.
+</Note>
+
+## Model baru yang ditambahkan di `schema.prisma`
+
+Selain penambahan kolom `is_outsource` (`Boolean? @default(false)`) pada model `employees`, terdapat **6 model baru** untuk mendukung seluruh modul formulir:
+
+| Model / Tabel | Relasi | Keterangan |
+| --- | --- | --- |
+| `logbook_zona_merah` | Standalone | Menyimpan log keluar-masuk ruang zona merah beserta TTD digital (`MediumText` Base64). |
+| `screening_tamu` | Standalone | Menyimpan log kunjungan tamu, tujuan, waktu masuk/keluar, dan TTD digital. |
+| `pengajuan_barang` | 1-to-many ke `pengajuan_barang_items` | Header formulir pengajuan pengadaan barang dan TTD pemohon/penanggung jawab. |
+| `pengajuan_barang_items` | FK `pengajuan_id` (`onDelete: Cascade`) | Daftar item barang per pengajuan (`nama_barang`, `spesifikasi`, `jumlah`, `keterangan`). |
+| `manajemen_perubahan` | Standalone | Formulir baku Request for Change (RFC), termasuk `area_perubahan` bertipe `Json`, evaluasi, dan pengujian. |
+| `rekap_rfc` | Standalone | Rekapitulasi daftar perubahan (RFC), status persetujuan, layanan terdampak, dan PIC. |
+
+<Warning>
+  Enam model baru tersebut saat ini sudah ditambahkan di `db/prisma/schema.prisma`, tetapi **belum memiliki file migrasi resmi** di folder `db/prisma/migrations/`. Sebelum merge atau deploy ke production, buat migrasi formal dengan `prisma migrate dev` (atau sinkronisasi yang disetujui tim DBA).
+</Warning>
+
+## Pola kolom audit & soft delete
+
+Semua tabel utama modul baru (kecuali tabel detail `pengajuan_barang_items`) menerapkan pola konsisten:
+
+- `created_by`, `updated_by`, `deleted_by` (`Int?`) — ID user dari token JWT (`req.user.id`)
+- `created_at` (`DateTime @default(now())`)
+- `updated_at` (`DateTime @updatedAt`)
+- `deleted_at` (`DateTime?`) — Digunakan untuk **soft delete** (`findAll` dan `findById` memfilter `deleted_at: null`)

@@ -1,0 +1,51 @@
+---
+title: "Quickstart"
+description: "Langkah cepat menjalankan backend dan frontend Leave Management di komputer lokal"
+---
+
+Gunakan panduan ini untuk menjalankan proyek **Leave Management** secara cepat dari kondisi baru di-*clone*. Untuk penjelasan detail setiap variabel dan opsi Docker, lihat bagian **Setup & Konfigurasi**.
+
+## Prasyarat singkat
+
+- **Node.js 20+** untuk backend (`leave-management-service`) dan **Node.js 18+** untuk frontend (`leave-management-app`).
+- **MySQL** aktif dan dapat diakses.
+- File `.env` sudah tersedia pada kedua repositori (minta nilai rahasia dari tim/PIC sebelumnya).
+
+## Jalankan proyek
+
+<Steps>
+  <Step title="Install dependency backend & generate Prisma">
+    Masuk ke folder `leave-management-service`, install package, lalu generate Prisma Client.
+
+    ```bash
+    cd leave-management-service
+    npm install
+    npx prisma generate --schema=./db/prisma/schema.prisma
+    ```
+  </Step>
+  <Step title="Sinkronisasi database & jalankan backend">
+    Dorong perubahan skema Prisma ke database lokal (atau jalankan migrasi sesuai kebutuhan environment), lalu jalankan server development.
+
+    ```bash
+    npx prisma db push --schema=./db/prisma/schema.prisma
+    npm run dev
+    ```
+
+    Server backend aktif di `http://localhost:4001`. Cek endpoint kesehatan di `http://localhost:4001/health`.
+  </Step>
+  <Step title="Install dependency frontend & jalankan">
+    Buka terminal baru, masuk ke folder `leave-management-app`, lalu install package dengan flag `--legacy-peer-deps`.
+
+    ```bash
+    cd leave-management-app
+    npm install --legacy-peer-deps
+    npm run dev
+    ```
+
+    Aplikasi frontend aktif di `http://localhost:3000`.
+  </Step>
+</Steps>
+
+<Check>
+  Jika `GET http://localhost:4001/health` mengembalikan JSON `{"status":"ok", ...}` dan halaman login tampil di `http://localhost:3000`, berarti environment lokal sudah siap digunakan.
+</Check>

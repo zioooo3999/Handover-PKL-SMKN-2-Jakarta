@@ -1,0 +1,57 @@
+---
+title: "Environment Variables"
+description: "Daftar variabel .env yang dibutuhkan oleh frontend dan backend tanpa menyertakan nilai rahasia"
+---
+
+Kedua repositori membutuhkan file `.env` di root folder masing-masing. **Jangan pernah meng-commit nilai rahasia `.env` ke repositori Git.**
+
+<Warning>
+  Halaman ini hanya mencantumkan **nama variabel** dan contoh format. Dapatkan nilai asli (`API_KEY_SECRET`, `JWT_SECRET_KEY`, `MASTER_KEY_B64`, kredensial database, dll.) langsung dari PIC atau secret manager tim.
+</Warning>
+
+## Frontend (`leave-management-app/.env`)
+
+| Variabel | Wajib | Keterangan / Contoh format |
+| --- | --- | --- |
+| `NEXT_PUBLIC_BASE_URL` | Ya | URL base API versi legacy, misalnya `http://localhost:4001` |
+| `NEXT_PUBLIC_BASE_URL_V2` | Ya | URL base API utama yang dipakai `AppURL.tsx`, misalnya `http://localhost:4001` |
+| `NEXT_PUBLIC_API_KEY_V2` | Ya | API key yang dikirim sebagai header `x-api-key` |
+| `NEXT_PUBLIC_APPLICATION_NAME` | Ya | Nama aplikasi yang ditampilkan di UI |
+
+Contoh isi `leave-management-app/.env`:
+
+```bash
+NEXT_PUBLIC_BASE_URL=http://localhost:4001
+NEXT_PUBLIC_BASE_URL_V2=http://localhost:4001
+NEXT_PUBLIC_API_KEY_V2=isi-dengan-api-key
+NEXT_PUBLIC_APPLICATION_NAME=Leave Management
+```
+
+<Note>
+  Variabel `NEXT_PUBLIC_*` ikut di-*bake* saat proses `npm run build` di Next.js (lihat `ARG` pada `leave-management-app/Dockerfile`). Jika nilai berubah di production, image/build frontend harus dibuat ulang.
+</Note>
+
+## Backend (`leave-management-service/.env`)
+
+| Variabel | Wajib | Keterangan |
+| --- | --- | --- |
+| `DATABASE_URL` | Ya | Connection string MySQL untuk Prisma (`mysql://user:password@host:3306/dbname`) |
+| `DB_HOST` | Ya | Host server MySQL |
+| `DB_PORT` | Ya | Port MySQL (umumnya `3306`) |
+| `DB_USERNAME` | Ya | Username database |
+| `DB_PASSWORD` | Ya | Password database |
+| `DB_NAME` | Ya | Nama database MySQL |
+| `DB_DIALECT` | Ya | Dialek database legacy Sequelize (`mysql`) |
+| `IP` | Opsional | Host binding server |
+| `PORT` | Ya | Port server backend (default kode: `4001`) |
+| `UPLOAD` | Ya | Path direktori penyimpanan file upload |
+| `API_KEY_SECRET` | Ya | Secret untuk validasi `x-api-key` |
+| `JWT_SECRET_KEY` | Ya | Secret key untuk tanda tangan dan verifikasi token JWT |
+| `ENCRYPTION_KEY` | Ya | Kunci enkripsi data legacy |
+| `MASTER_KEY_B64` | Ya | Master key (Base64) untuk `KeyService` (KEK/DEK) |
+| `HASH_PEPPER` | Ya | Pepper untuk hashing data sensitif |
+| `ALLOWED_ORIGINS` | Opsional | Daftar origin CORS tambahan |
+
+<Tip>
+  Saat server backend dijalankan, `src/index.ts` akan langsung memanggil `keyService.initialize()` dan `prisma.$connect()`. Jika `MASTER_KEY_B64` atau `DATABASE_URL` belum valid, server akan berhenti otomatis dengan pesan `CRITICAL: Failed to start the server`.
+</Tip>

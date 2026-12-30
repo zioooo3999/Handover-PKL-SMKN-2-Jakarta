@@ -1,0 +1,51 @@
+---
+title: "Status Branch, Kendala & Tindak Lanjut"
+description: "Checklist teknis dan catatan penting yang perlu diselesaikan setelah serah terima proyek"
+---
+
+Halaman ini merangkum kondisi repositori saat serah terima serta daftar tindak lanjut prioritas agar developer penerus tidak terjebak bug tersembunyi.
+
+## Status branch & perubahan belum di-commit
+
+| Repositori | Branch aktif | Status Git |
+| --- | --- | --- |
+| `leave-management-app` | `farrel/task` | 5 file modified, 9 file baru untracked |
+| `leave-management-service` | `main` *(perhatikan!)* | 3 file modified, 26 file baru untracked (5 modul) |
+
+<Warning>
+  Perubahan backend saat ini masih berada di branch **`main`**, bukan di branch fitur `farrel/taskBE`. Pindahkan ke branch fitur terlebih dahulu sebelum melakukan commit/PR agar tidak langsung mencampur pekerjaan belum final ke `main`.
+</Warning>
+
+Selain itu, masih tersimpan beberapa Git Stash lama:
+- **Frontend (`leave-management-app`)**: 2 stash (`stash@{0}` dari `revia/task`, `stash@{1}` dari `main`).
+- **Backend (`leave-management-service`)**: 4 stash (`farrel/taskbe`, `main`, `farrel/taskBE`, `main`).
+
+Tinjau dengan `git stash list` / `git stash show` sebelum menghapusnya.
+
+## Daftar kendala & tindak lanjut prioritas
+
+<AccordionGroup>
+  <Accordion title="1. Integrasi backend untuk halaman Approval Pengajuan Barang">
+    `src/views/approval-pengajuan-barang/ApprovalPengajuanBarangTable.tsx` masih menggunakan `localStorage` dan `initialMockData` saja.
+    - Tambahkan kolom status approval (`status`, `disetujui_oleh`, `tanggal_persetujuan`, `catatan_owner`) ke model `pengajuan_barang`.
+    - Buat endpoint `PUT /pengajuan-barang/:id/approve` atau `PUT /pengajuan-barang/:id/status` beserta validasi role (`owner` / `admin`).
+    - Hubungkan frontend `ApprovalPengajuanBarangTable.tsx` ke API tersebut.
+  </Accordion>
+  <Accordion title="2. Buat file migrasi Prisma formal">
+    6 model baru di `db/prisma/schema.prisma` (`logbook_zona_merah`, `screening_tamu`, `pengajuan_barang`, `pengajuan_barang_items`, `manajemen_perubahan`, `rekap_rfc`) dan kolom `employees.is_outsource` belum memiliki file migrasi di `db/prisma/migrations/`. Jalankan `npx prisma migrate dev` di environment staging/dev sebelum rilis production.
+  </Accordion>
+  <Accordion title="3. Sinkronisasi kolom estimasiHarga pada Pengajuan Barang">
+    Frontend `PengajuanBarangTable.tsx` sudah memiliki properti opsional `estimasiHarga?: number` pada `ItemBarang`, sedangkan model Prisma `pengajuan_barang_items` belum memilikinya. Putuskan apakah kolom ini perlu disimpan ke database.
+  </Accordion>
+  <Accordion title="4. Rapikan duplikasi & ketidaksinkronan navigasi role">
+    - Di `leave-management-app/src/navigation/vertical/index.ts`, path `'/pengajuan-barang'` tercatat **dua kali** pada `menuAccess` untuk role `hr` (baris 71 dan 76).
+    - Di `UserLayout.tsx`, `/approval-pengajuan-barang` diberikan ke role `owner` dan `admin`, sedangkan di `navigation/vertical/index.ts` juga dimasukkan ke `hr` dan `staff`.
+    - Pada blok fallback (`catch`) di `UserLayout.tsx`, path `/pengajuan-barang` belum didaftarkan untuk role `hr`, `admin`, atau `staff`.
+  </Accordion>
+  <Accordion title="5. Validasi commit & pisahkan branch dengan rapi">
+    Sebelum merge ke branch utama:
+    1. Pindahkan perubahan backend dari `main` ke branch fitur baru (misalnya `git checkout -b feat/new-forms`).
+    2. Pastikan `npm run build` berhasil di backend dan frontend.
+    3. Hapus fallback mock data jika sudah masuk production agar data gagal-load tidak tertukar dengan data contoh.
+  </Accordion>
+</AccordionGroup>
